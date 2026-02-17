@@ -1,0 +1,106 @@
+<article class="card post">
+  <div class="post__head">
+    <div>
+      <div class="post__chips">
+        <a class="chip" href="/?category=<%= post.category_id %>"><%= post.category_title %></a>
+        <span class="chip chip--ghost"><%= post.section_title %></span>
+      </div>
+      <h1 class="post__title"><%= post.title %></h1>
+      <div class="post__meta">
+        <a class="author" href="/users/<%= post.author_id %>">
+          <span class="avatar avatar--xs" data-initial="<%= (post.display_name || post.username || 'U')[0].toUpperCase() %>">
+            <% if (post.avatar_url) { %><img src="<%= post.avatar_url %>" alt="avatar" /><% } %>
+          </span>
+          <span><%= post.display_name %></span>
+        </a>
+        <span class="dot">•</span>
+        <span class="muted"><%= new Date(post.created_at).toLocaleString("ru-RU") %></span>
+        <span class="dot">•</span>
+        <span class="stat">👁 <%= post.views %></span>
+      </div>
+    </div>
+
+    <div class="post__actions">
+      <button
+        class="fav-btn fav-btn--big <%= post.is_fav ? "is-on" : "" %>"
+        type="button"
+        data-post-id="<%= post.id %>"
+        <%= user ? "" : "disabled" %>>
+        ♥ <span class="fav-btn__text"><%= post.is_fav ? "В сохраненных" : "Сохранить" %></span>
+      </button>
+
+      <% const canEdit = user && (user.id === post.author_id || user.role === "admin"); %>
+      <% if (canEdit) { %>
+        <a class="btn" href="/posts/<%= post.id %>/edit">Редактировать</a>
+        <form action="/posts/<%= post.id %>?_method=DELETE" method="post" onsubmit="return confirm('Удалить пост?');">
+          <button class="btn btn--danger" type="submit">Удалить</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (post.photos && post.photos.length) { %>
+  <div class="post-photos">
+    <% post.photos.forEach(ph => { %>
+      <a class="post-photos__item" href="<%= ph.url %>" target="_blank" rel="noopener">
+        <img src="<%= ph.url %>" alt="photo"/>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<div class="post__body"><%- post.body.replace(/\n/g, "<br/>") %></div>
+</article>
+
+<section id="comments" class="comments">
+  <div class="comments__head">
+    <h2 class="section-title">Комментарии</h2>
+    <div class="muted">Всего: <span id="commentsTotal"><%= totalComments %></span></div>
+  </div>
+
+  <% if (user) { %>
+    <form class="form card" action="/posts/<%= post.id %>/comments" method="post">
+      <div class="field">
+        <label class="label">Ваш комментарий</label>
+        <textarea class="textarea" name="body" rows="3" maxlength="2000" required placeholder="Напишите что-нибудь полезное..."></textarea>
+      </div>
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">Отправить</button>
+      </div>
+    </form>
+  <% } else { %>
+    <div class="card muted">Чтобы комментировать, нужно <a href="/login">войти</a>.</div>
+  <% } %>
+
+  <div id="commentsList" class="comments__list">
+    <% if (!comments.length) { %>
+      <div class="empty">
+        <div class="empty__title">Пока нет комментариев</div>
+        <div class="muted">Станьте первым 🙂</div>
+      </div>
+    <% } %>
+
+    <% comments.forEach(cm => { %>
+      <div class="comment">
+        <div class="comment__author">
+          <span class="avatar avatar--xs" data-initial="<%= (cm.display_name || cm.username || 'U')[0].toUpperCase() %>">
+            <% if (cm.avatar_url) { %><img src="<%= cm.avatar_url %>" alt="avatar" /><% } %>
+          </span>
+          <a class="author" href="/users/<%= cm.author_id %>"><%= cm.display_name %></a>
+          <span class="muted">• <%= new Date(cm.created_at).toLocaleString("ru-RU") %></span>
+        </div>
+        <div class="comment__body"><%- cm.body.replace(/\n/g, "<br/>") %></div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (totalComments > pageSize) { %>
+    <button class="btn" id="loadMoreBtn" type="button"
+      data-post-id="<%= post.id %>"
+      data-page="2"
+      data-page-size="<%= pageSize %>">
+      Показать ещё
+    </button>
+    <script src="/js/comments.js"></script>
+  <% } %>
+</section>

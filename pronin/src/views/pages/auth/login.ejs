@@ -1,0 +1,21 @@
+<div class="auth">
+  <div class="card auth__card">
+    <h1 class="page-title">Вход</h1>
+    <div class="muted">Войдите, чтобы писать посты и сохранять темы.</div>
+
+    <form class="form" action="/login" method="post">
+      <div class="field">
+        <label class="label">Логин или email</label>
+        <input class="input" name="login" required />
+      </div>
+      <div class="field">
+        <label class="label">Пароль</label>
+        <input class="input" name="password" type="password" required />
+      </div>
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">Войти</button>
+        <a class="btn" href="/register">Регистрация</a>
+      </div>
+    </form>
+  </div>
+</div>

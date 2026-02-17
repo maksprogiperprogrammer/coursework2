@@ -1,0 +1,110 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Сохраненные</h1>
+    <div class="muted">Ваше избранное. Можно фильтровать и искать.</div>
+  </div>
+</div>
+
+<form class="filters" method="get" action="/favorites">
+  <div class="filters__row">
+    <div class="field">
+      <label class="label">Поиск</label>
+      <input class="input" name="q" value="<%= filters.q %>" placeholder="Название или текст..." />
+    </div>
+
+    <div class="field">
+      <label class="label">Категория</label>
+      <select class="select" name="category">
+        <option value="">Все</option>
+        <% categories.forEach(c => { %>
+          <option value="<%= c.id %>" <%= String(filters.category)===String(c.id) ? "selected" : "" %>><%= c.title %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label">Раздел</label>
+      <select class="select" name="section">
+        <option value="">Все</option>
+        <% sections.forEach(s => { %>
+          <option value="<%= s.id %>" data-category="<%= s.category_id %>" <%= String(filters.section)===String(s.id) ? "selected" : "" %>><%= s.title %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="filters__actions">
+      <button class="btn btn--primary" type="submit">Применить</button>
+      <a class="btn" href="/favorites">Сброс</a>
+    </div>
+  </div>
+</form>
+
+<div class="list">
+  <% if (!posts.length) { %>
+    <div class="empty">
+      <div class="empty__title">Пусто</div>
+      <div class="muted">Добавьте посты в избранное на главной или внутри поста.</div>
+    </div>
+  <% } %>
+
+  <% posts.forEach(p => { %>
+    <article class="card post-card">
+      <div class="post-card__main">
+        <a class="post-card__title" href="/posts/<%= p.id %>"><%= p.title %></a>
+
+        <div class="post-card__meta">
+          <span class="chip"><%= p.category_title %></span>
+          <span class="chip chip--ghost"><%= p.section_title %></span>
+          <span class="dot">•</span>
+          <a class="author" href="/users/<%= p.author_id %>">
+            <span class="avatar avatar--xs" data-initial="<%= (p.display_name || p.username || 'U')[0].toUpperCase() %>">
+              <% if (p.avatar_url) { %><img src="<%= p.avatar_url %>" alt="avatar"/><% } %>
+            </span>
+            <span><%= p.display_name %></span>
+          </a>
+        </div>
+
+        <div class="post-card__stats">
+          <span class="stat">👁 <%= p.views %></span>
+          <span class="stat">💬 <%= p.comments_count %></span>
+        </div>
+      </div>
+
+      <div class="post-card__actions">
+        <button class="fav-btn is-on" type="button" data-post-id="<%= p.id %>" title="Убрать из сохраненных">♥</button>
+      </div>
+    </article>
+  <% }) %>
+</div>
+
+<div class="pager">
+  <div class="muted">Всего: <%= total %></div>
+  <div class="pager__controls">
+    <% const qs = (obj) => new URLSearchParams(obj).toString(); %>
+    <% const base = { q: filters.q || "", category: filters.category || "", section: filters.section || "" }; %>
+
+    <a class="btn btn--sm <%= page<=1 ? "is-disabled":"" %>" href="/favorites?<%= qs({ ...base, page: Math.max(1, page-1) }) %>">←</a>
+    <span class="pager__info">Стр. <%= page %> / <%= pages %></span>
+    <a class="btn btn--sm <%= page>=pages ? "is-disabled":"" %>" href="/favorites?<%= qs({ ...base, page: Math.min(pages, page+1) }) %>">→</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const categorySel = document.querySelector('select[name="category"]');
+    const sectionSel = document.querySelector('select[name="section"]');
+    if (!categorySel || !sectionSel) return;
+
+    function apply() {
+      const cat = categorySel.value;
+      Array.from(sectionSel.options).forEach(o => {
+        if (!o.value) return;
+        const ok = !cat || String(o.dataset.category) === String(cat);
+        o.hidden = !ok;
+        if (!ok && o.selected) sectionSel.value = "";
+      });
+    }
+    categorySel.addEventListener("change", apply);
+    apply();
+  })();
+</script>

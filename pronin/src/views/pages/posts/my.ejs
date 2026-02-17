@@ -1,0 +1,50 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Мои посты</h1>
+    <div class="muted">Всего постов: <b><%= total %></b></div>
+  </div>
+  <a class="btn btn--primary" href="/posts/new">+ Создать пост</a>
+</div>
+
+<div class="list">
+  <% if (!posts.length) { %>
+    <div class="empty">
+      <div class="empty__title">Постов пока нет</div>
+      <div class="muted">Самое время создать первый.</div>
+    </div>
+  <% } %>
+
+  <% posts.forEach(p => { %>
+    <article class="card post-card">
+      <div class="post-card__main">
+        <a class="post-card__title" href="/posts/<%= p.id %>"><%= p.title %></a>
+        <div class="post-card__meta">
+          <span class="chip"><%= p.category_title %></span>
+          <span class="chip chip--ghost"><%= p.section_title %></span>
+          <span class="dot">•</span>
+          <span class="muted"><%= new Date(p.created_at).toLocaleString("ru-RU") %></span>
+        </div>
+        <div class="post-card__stats">
+          <span class="stat">👁 <%= p.views %></span>
+          <span class="stat">💬 <%= p.comments_count %></span>
+        </div>
+      </div>
+
+      <div class="post-card__actions">
+        <a class="btn btn--sm" href="/posts/<%= p.id %>/edit">Редактировать</a>
+        <form action="/posts/<%= p.id %>?_method=DELETE" method="post" onsubmit="return confirm('Удалить пост?');">
+          <button class="btn btn--sm btn--danger" type="submit">Удалить</button>
+        </form>
+      </div>
+    </article>
+  <% }) %>
+</div>
+
+<div class="pager">
+  <div></div>
+  <div class="pager__controls">
+    <a class="btn btn--sm <%= page<=1 ? "is-disabled":"" %>" href="/my-posts?page=<%= Math.max(1,page-1) %>">←</a>
+    <span class="pager__info">Стр. <%= page %> / <%= pages %></span>
+    <a class="btn btn--sm <%= page>=pages ? "is-disabled":"" %>" href="/my-posts?page=<%= Math.min(pages,page+1) %>">→</a>
+  </div>
+</div>

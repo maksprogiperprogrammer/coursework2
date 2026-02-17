@@ -1,0 +1,151 @@
+<div class="hero">
+  <div class="container hero__inner">
+    <div class="hero__cta">
+      <% if (user) { %>
+        <a class="btn btn--primary" href="/posts/new">+ Создать пост</a>
+      <% } else { %>
+        <a class="btn btn--primary" href="/register">Регистрация</a>
+        <a class="btn" href="/login">Вход</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="layout__side">
+    <div class="card side">
+      <div class="side__title">Навигация</div>
+
+      <form class="side-search" method="get" action="/">
+        <input class="input" name="q" value="<%= filters.q %>" placeholder="Поиск по постам..." />
+        <button class="btn btn--primary" type="submit">Найти</button>
+        <a class="btn" href="/">Сброс</a>
+        <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+        <% if (filters.section) { %><input type="hidden" name="section" value="<%= filters.section %>"><% } %>
+      </form>
+
+      <div class="tree">
+        <a class="tree__all <%= !filters.category && !filters.section ? "is-on":"" %>" href="/">Все посты</a>
+
+        <% categories.forEach(c => { %>
+          <div class="tree__cat">
+            <a class="tree__catlink <%= String(filters.category)===String(c.id) ? "is-on":"" %>" href="/?category=<%= c.id %>">
+              <span><%= c.title %></span>
+              <span class="tree__count">→</span>
+            </a>
+            <div class="tree__secs">
+              <% sections.filter(s => String(s.category_id)===String(c.id)).forEach(s => { %>
+                <a class="tree__seclink <%= String(filters.section)===String(s.id) ? "is-on":"" %>" href="/?category=<%= c.id %>&section=<%= s.id %>">
+                  <span class="dot">•</span> <span><%= s.title %></span>
+                </a>
+              <% }) %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </aside>
+
+  <section class="layout__main">
+    <div class="feed-head">
+      <div>
+        <h2 class="section-title">Лента</h2>
+        <div class="muted">Всего: <b><%= total %></b></div>
+      </div>
+
+      <form class="feed-filters" method="get" action="/">
+        <input type="hidden" name="q" value="<%= filters.q %>">
+        <select class="select" name="category">
+          <option value="">Категория: все</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c.id %>" <%= String(filters.category)===String(c.id) ? "selected" : "" %>><%= c.title %></option>
+          <% }) %>
+        </select>
+        <select class="select" name="section">
+          <option value="">Раздел: все</option>
+          <% sections.forEach(s => { %>
+            <option value="<%= s.id %>" data-category="<%= s.category_id %>" <%= String(filters.section)===String(s.id) ? "selected" : "" %>><%= s.title %></option>
+          <% }) %>
+        </select>
+        <button class="btn btn--primary" type="submit">Ок</button>
+      </form>
+    </div>
+
+    <div class="list">
+      <% if (!posts || posts.length === 0) { %>
+        <div class="empty">
+          <div class="empty__title">Ничего не найдено</div>
+          <div class="muted">Измени фильтры или поисковый запрос.</div>
+        </div>
+      <% } %>
+
+      <% posts.forEach(p => { %>
+        <article class="card postline">
+          <div class="postline__top">
+            <a class="postline__title" href="/posts/<%= p.id %>"><%= p.title %></a>
+            <button
+              class="fav-btn <%= p.is_fav ? "is-on" : "" %>"
+              type="button"
+              data-post-id="<%= p.id %>"
+              aria-label="Сохранить"
+              title="Сохранить"
+              <%= user ? "" : "disabled" %>>
+              ♥
+            </button>
+          </div>
+
+          <div class="postline__meta">
+            <span class="chip"><%= p.category_title %></span>
+            <span class="chip chip--ghost"><%= p.section_title %></span>
+            <span class="dot">•</span>
+            <a class="author" href="/users/<%= p.author_id %>">
+              <span class="avatar avatar--xs" data-initial="<%= (p.display_name || p.username || 'U')[0].toUpperCase() %>">
+                <% if (p.avatar_url) { %><img src="<%= p.avatar_url %>" alt="avatar"/><% } %>
+              </span>
+              <span><%= p.display_name %></span>
+            </a>
+            <span class="dot">•</span>
+            <span class="muted"><%= new Date(p.created_at).toLocaleString("ru-RU") %></span>
+          </div>
+
+          <div class="postline__stats muted">
+            <span>👁 <%= p.views %></span>
+            <span>💬 <%= p.comments_count %></span>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+
+    <div class="pager">
+      <div></div>
+      <div class="pager__controls">
+        <% const qs = (obj) => new URLSearchParams(obj).toString(); %>
+        <% const base = { q: filters.q || "", category: filters.category || "", section: filters.section || "" }; %>
+        <a class="btn btn--sm <%= page<=1 ? "is-disabled":"" %>" href="/?<%= qs({ ...base, page: Math.max(1, page-1) }) %>">←</a>
+        <span class="pager__info">Стр. <%= page %> / <%= pages %></span>
+        <a class="btn btn--sm <%= page>=pages ? "is-disabled":"" %>" href="/?<%= qs({ ...base, page: Math.min(pages, page+1) }) %>">→</a>
+      </div>
+    </div>
+
+    <script>
+      // Фильтрация разделов по категории (лента)
+      (function () {
+        const categorySel = document.querySelector('.feed-filters select[name="category"]');
+        const sectionSel = document.querySelector('.feed-filters select[name="section"]');
+        if (!categorySel || !sectionSel) return;
+
+        function apply() {
+          const cat = categorySel.value;
+          Array.from(sectionSel.options).forEach(o => {
+            if (!o.value) return;
+            const ok = !cat || String(o.dataset.category) === String(cat);
+            o.hidden = !ok;
+            if (!ok && o.selected) sectionSel.value = "";
+          });
+        }
+        categorySel.addEventListener("change", apply);
+        apply();
+      })();
+    </script>
+  </section>
+</div>

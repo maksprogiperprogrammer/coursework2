@@ -1,0 +1,30 @@
+<div class="admin">
+  <aside class="admin__side">
+    <div class="admin-nav card">
+      <div class="admin-nav__title">Админка</div>
+      <a class="admin-nav__link is-active" href="/admin">Дашборд</a>
+      <a class="admin-nav__link" href="/admin/posts">Посты</a>
+      <a class="admin-nav__link" href="/admin/users">Пользователи</a>
+      <a class="admin-nav__link" href="/admin/categories">Категории</a>
+      <a class="admin-nav__link" href="/admin/sections">Разделы</a>
+    </div>
+  </aside>
+
+  <section class="admin__main">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Админка</h1>
+        <div class="muted">Управление контентом и пользователями.</div>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="card statcard"><div class="statcard__k">Пользователи</div><div class="statcard__v"><%= stats.users %></div></div>
+      <div class="card statcard"><div class="statcard__k">Посты</div><div class="statcard__v"><%= stats.posts %></div></div>
+      <div class="card statcard"><div class="statcard__k">Комментарии</div><div class="statcard__v"><%= stats.comments %></div></div>
+      <div class="card statcard"><div class="statcard__k">Избранное</div><div class="statcard__v"><%= stats.favorites %></div></div>
+      <div class="card statcard"><div class="statcard__k">Категории</div><div class="statcard__v"><%= stats.categories %></div></div>
+      <div class="card statcard"><div class="statcard__k">Разделы</div><div class="statcard__v"><%= stats.sections %></div></div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,51 @@
+<div class="profile">
+  <div class="card profile__card">
+    <div class="profile__top">
+      <span class="avatar avatar--lg" data-initial="<%= (profile.display_name || profile.username || 'U')[0].toUpperCase() %>">
+        <% if (profile.avatar_url) { %><img src="<%= profile.avatar_url %>" alt="avatar"/><% } %>
+      </span>
+
+      <div class="profile__info">
+        <h1 class="page-title"><%= profile.display_name %></h1>
+        <div class="muted">@<%= profile.username %> • постов: <b><%= total %></b></div>
+        <% if (profile.about) { %>
+          <div class="profile__about"><%= profile.about.replace(/\n/g, "<br/>") %></div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Посты пользователя</h2>
+
+    <div class="list">
+      <% if (!posts.length) { %>
+        <div class="muted">Постов пока нет.</div>
+      <% } %>
+
+      <% posts.forEach(p => { %>
+        <article class="post-row">
+          <a class="post-row__title" href="/posts/<%= p.id %>"><%= p.title %></a>
+          <div class="post-row__meta">
+            <span class="chip"><%= p.category_title %></span>
+            <span class="chip chip--ghost"><%= p.section_title %></span>
+            <span class="dot">•</span>
+            <span class="muted"><%= new Date(p.created_at).toLocaleString("ru-RU") %></span>
+            <span class="dot">•</span>
+            <span class="stat">👁 <%= p.views %></span>
+            <span class="stat">💬 <%= p.comments_count %></span>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+
+    <div class="pager">
+      <div></div>
+      <div class="pager__controls">
+        <a class="btn btn--sm <%= page<=1 ? "is-disabled":"" %>" href="/users/<%= profile.id %>?page=<%= Math.max(1,page-1) %>">←</a>
+        <span class="pager__info">Стр. <%= page %> / <%= pages %></span>
+        <a class="btn btn--sm <%= page>=pages ? "is-disabled":"" %>" href="/users/<%= profile.id %>?page=<%= Math.min(pages,page+1) %>">→</a>
+      </div>
+    </div>
+  </div>
+</div>

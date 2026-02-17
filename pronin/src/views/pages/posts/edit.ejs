@@ -1,0 +1,106 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Редактировать пост</h1>
+    <div class="muted">Обновите заголовок, раздел или текст.</div>
+  </div>
+</div>
+
+<form class="form card" action="/posts/<%= post.id %>?_method=PUT" method="post" enctype="multipart/form-data">
+  <div class="field">
+    <label class="label">Заголовок</label>
+    <input class="input" name="title" maxlength="180" required value="<%= post.title %>" />
+  </div>
+
+  <div class="grid grid--2">
+    <div class="field">
+      <label class="label">Категория</label>
+      <select class="select" name="category_id" required>
+        <% categories.forEach(c => { %>
+          <option value="<%= c.id %>" <%= String(post.category_id)===String(c.id) ? "selected" : "" %>><%= c.title %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label">Раздел</label>
+      <select class="select" name="section_id" required>
+        <% sections.forEach(s => { %>
+          <option value="<%= s.id %>" data-category="<%= s.category_id %>" <%= String(post.section_id)===String(s.id) ? "selected" : "" %>><%= s.title %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label">Текст</label>
+    <textarea class="textarea" name="body" rows="10" required><%= post.body %></textarea>
+  </div>
+
+  <div class="field">
+    <label class="label">Фото (необязательно)</label>
+    <div class="hint">Если загрузить новые фото — текущая галерея будет заменена. До 6 изображений, до 4 МБ каждое.</div>
+
+    <% if (post.photos && post.photos.length) { %>
+      <div class="photo-grid" aria-label="Текущие фото">
+        <% post.photos.forEach(ph => { %>
+          <a class="photo-grid__item" href="<%= ph.url %>" target="_blank" rel="noopener">
+            <img src="<%= ph.url %>" alt="photo"/>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <input class="input" type="file" name="photos" accept="image/*" multiple />
+    <div class="photo-grid" data-photo-preview></div>
+  </div>
+
+  <div class="form__actions">
+    <button class="btn btn--primary" type="submit">Сохранить</button>
+    <a class="btn" href="/posts/<%= post.id %>">Назад</a>
+  </div>
+</form>
+
+<script>
+  (function () {
+    const categorySel = document.querySelector('select[name="category_id"]');
+    const sectionSel = document.querySelector('select[name="section_id"]');
+    if (!categorySel || !sectionSel) return;
+
+    function apply() {
+      const cat = categorySel.value;
+      Array.from(sectionSel.options).forEach(o => {
+        const ok = !cat || String(o.dataset.category) === String(cat);
+        o.hidden = !ok;
+        if (!ok && o.selected) sectionSel.value = "";
+      });
+    }
+    categorySel.addEventListener("change", apply);
+    apply();
+  })();
+
+  // Превью выбранных фото
+  (function () {
+    const input = document.querySelector('input[name="photos"]');
+    const grid = document.querySelector('[data-photo-preview]');
+    if (!input || !grid) return;
+
+    function clear() {
+      grid.innerHTML = "";
+    }
+
+    input.addEventListener("change", () => {
+      clear();
+      const files = Array.from(input.files || []).slice(0, 6);
+      for (const f of files) {
+        const url = URL.createObjectURL(f);
+        const a = document.createElement("a");
+        a.className = "photo-grid__item";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.innerHTML = `<img src="${url}" alt="preview"/>`;
+        grid.appendChild(a);
+      }
+    });
+  })();
+</script>

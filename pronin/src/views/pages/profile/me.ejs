@@ -1,0 +1,59 @@
+<div class="profile">
+  <div class="card profile__card">
+    <div class="profile__top">
+      <span class="avatar avatar--lg" data-initial="<%= (profile.display_name || profile.username || 'U')[0].toUpperCase() %>">
+        <% if (profile.avatar_url) { %><img src="<%= profile.avatar_url %>" alt="avatar"/><% } %>
+      </span>
+
+      <div class="profile__info">
+        <h1 class="page-title"><%= profile.display_name %></h1>
+        <div class="muted">@<%= profile.username %> • постов: <b><%= postsCount %></b></div>
+      </div>
+    </div>
+
+    <form class="form" action="/profile" method="post" enctype="multipart/form-data">
+      <div class="grid grid--2">
+        <div class="field">
+          <label class="label">Отображаемое имя</label>
+          <input class="input" name="display_name" maxlength="80" value="<%= profile.display_name %>" required />
+        </div>
+        <div class="field">
+          <label class="label">Email</label>
+          <input class="input" name="email" type="email" maxlength="120" value="<%= profile.email %>" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label">О себе</label>
+        <textarea class="textarea" name="about" rows="4" maxlength="1200" placeholder="Чем играете, что любите..."><%= profile.about || "" %></textarea>
+      </div>
+
+      <div class="field">
+        <label class="label">Фото (аватар)</label>
+        <input class="input" type="file" name="avatar" accept="image/*" />
+        <div class="hint">PNG/JPG/WebP до 2MB.</div>
+      </div>
+
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Мои комментарии</h2>
+    <% if (!comments.length) { %>
+      <div class="muted">Комментариев пока нет.</div>
+    <% } else { %>
+      <div class="comments-mini">
+        <% comments.forEach(c => { %>
+          <div class="comments-mini__item">
+            <div class="muted"><%= new Date(c.created_at).toLocaleString("ru-RU") %></div>
+            <div><%= c.body %></div>
+            <a class="link" href="/posts/<%= c.post_id %>#comments">→ <%= c.post_title %></a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>

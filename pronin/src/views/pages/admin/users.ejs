@@ -1,0 +1,68 @@
+<div class="admin">
+  <aside class="admin__side">
+    <div class="admin-nav card">
+      <div class="admin-nav__title">Админка</div>
+      <a class="admin-nav__link" href="/admin">Дашборд</a>
+      <a class="admin-nav__link" href="/admin/posts">Посты</a>
+      <a class="admin-nav__link is-active" href="/admin/users">Пользователи</a>
+      <a class="admin-nav__link" href="/admin/categories">Категории</a>
+      <a class="admin-nav__link" href="/admin/sections">Разделы</a>
+    </div>
+  </aside>
+
+  <section class="admin__main">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Пользователи</h1>
+        <div class="muted">Удаление пользователей, контроль ролей.</div>
+      </div>
+    </div>
+
+    <form class="filters" method="get" action="/admin/users">
+      <div class="grid filters__row--admin">
+        <div class="field">
+          <label class="label">Поиск</label>
+          <input class="input" name="q" value="<%= q %>" placeholder="username, email, display name..." />
+        </div>
+        <div class="filters__actions">
+          <button class="btn btn--primary" type="submit">Найти</button>
+          <a class="btn" href="/admin/users">Сброс</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="card table">
+      <div class="table__row table__head">
+        <div>ID</div><div>Пользователь</div><div>Роль</div><div>Постов</div><div>Дата</div><div></div>
+      </div>
+      <% users.forEach(u => { %>
+        <div class="table__row">
+          <div>#<%= u.id %></div>
+          <div>
+            <div class="table__main"><b><%= u.display_name %></b> <span class="muted">@<%= u.username %></span></div>
+            <div class="muted"><%= u.email %></div>
+          </div>
+          <div><span class="badge <%= u.role==='admin'?'badge--accent':'' %>"><%= u.role %></span></div>
+          <div><%= u.posts_count %></div>
+          <div class="muted"><%= new Date(u.created_at).toLocaleDateString("ru-RU") %></div>
+          <div class="table__actions">
+            <form action="/admin/users/<%= u.id %>/delete" method="post" onsubmit="return confirm('Удалить пользователя?');">
+              <button class="btn btn--sm btn--danger" type="submit">Удалить</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="pager">
+      <div class="muted">Всего: <%= total %></div>
+      <div class="pager__controls">
+        <% const qs = (obj) => new URLSearchParams(obj).toString(); %>
+        <% const base = { q: q || "" }; %>
+        <a class="btn btn--sm <%= page<=1 ? "is-disabled":"" %>" href="/admin/users?<%= qs({ ...base, page: Math.max(1, page-1) }) %>">←</a>
+        <span class="pager__info">Стр. <%= page %> / <%= pages %></span>
+        <a class="btn btn--sm <%= page>=pages ? "is-disabled":"" %>" href="/admin/users?<%= qs({ ...base, page: Math.min(pages, page+1) }) %>">→</a>
+      </div>
+    </div>
+  </section>
+</div>

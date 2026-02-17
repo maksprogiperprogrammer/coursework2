@@ -1,0 +1,55 @@
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="logo" href="/">
+      <span class="logo__text">
+        <span class="logo__name">GameForum</span>
+        <span class="logo__sub">форум про игры</span>
+      </span>
+    </a>
+
+    <button class="burger" type="button" aria-label="Меню" data-burger>
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="menu" data-menu>
+      <a class="menu__link" href="/">Главная</a>
+      <a class="menu__link" href="/my-posts">Мои посты</a>
+      <a class="menu__link" href="/favorites">Сохраненные</a>
+
+      <% if (user && user.role === "admin") { %>
+        <a class="menu__link menu__link--accent" href="/admin">Админка</a>
+      <% } %>
+
+      <div class="menu__sep"></div>
+
+      <% if (!user) { %>
+        <a class="menu__btn" href="/login">Вход</a>
+        <a class="menu__btn menu__btn--primary" href="/register">Регистрация</a>
+      <% } else { %>
+        <a class="menu__profile" href="/profile" title="Профиль">
+          <span class="avatar avatar--sm" data-initial="<%= (user.display_name || user.username || 'U')[0].toUpperCase() %>">
+            <% if (user.avatar_url) { %><img src="<%= user.avatar_url %>" alt="avatar" /><% } %>
+          </span>
+          <span class="menu__name"><%= user.display_name %></span>
+        </a>
+        <form action="/logout" method="post">
+          <button class="menu__btn" type="submit">Выйти</button>
+        </form>
+      <% } %>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Мобильное меню (JS-логика)
+  (function () {
+    const burger = document.querySelector("[data-burger]");
+    const menu = document.querySelector("[data-menu]");
+    if (!burger || !menu) return;
+
+    burger.addEventListener("click", () => {
+      menu.classList.toggle("is-open");
+      burger.classList.toggle("is-open");
+    });
+  })();
+</script>

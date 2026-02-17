@@ -1,0 +1,58 @@
+<div class="admin">
+  <aside class="admin__side">
+    <div class="admin-nav card">
+      <div class="admin-nav__title">Админка</div>
+      <a class="admin-nav__link" href="/admin">Дашборд</a>
+      <a class="admin-nav__link" href="/admin/posts">Посты</a>
+      <a class="admin-nav__link" href="/admin/users">Пользователи</a>
+      <a class="admin-nav__link is-active" href="/admin/categories">Категории</a>
+      <a class="admin-nav__link" href="/admin/sections">Разделы</a>
+    </div>
+  </aside>
+
+  <section class="admin__main">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Категории и разделы</h1>
+        <div class="muted">CRUD справочников форума.</div>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="card">
+        <h2 class="section-title">Добавить категорию</h2>
+        <form class="form" action="/admin/categories" method="post">
+          <div class="grid grid--2">
+            <div class="field">
+              <label class="label">Название</label>
+              <input class="input" name="title" required />
+            </div>
+            <div class="field">
+              <label class="label">Slug</label>
+              <input class="input" name="slug" placeholder="авто если пусто" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="label">Порядок</label>
+            <input class="input" name="sort_order" type="number" value="1" />
+          </div>
+          <button class="btn btn--primary" type="submit">Добавить</button>
+        </form>
+
+        <div class="hr"></div>
+
+        <h2 class="section-title">Существующие категории</h2>
+        <% categories.forEach(c => { %>
+          <div class="admin-item">
+            <form class="admin-item__form" action="/admin/categories/<%= c.id %>/update" method="post">
+              <input class="input" name="title" value="<%= c.title %>" required />
+              <input class="input" name="slug" value="<%= c.slug %>" />
+              <input class="input" name="sort_order" type="number" value="<%= c.sort_order %>" />
+              <button class="btn btn--sm btn--primary" type="submit">Сохранить</button>
+            </form>
+            <form action="/admin/categories/<%= c.id %>/delete" method="post" onsubmit="return confirm('Удалить категорию и все разделы?');">
+              <button class="btn btn--sm btn--danger" type="submit">Удалить</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
